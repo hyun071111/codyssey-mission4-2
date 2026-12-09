@@ -9,7 +9,7 @@
 - **사용한 자동화 툴**: **n8n** (셀프호스팅 / 워크플로우 오케스트레이션)
 - **사용한 생성형 AI 모델**: **Google Gemini API (gemini-2.5-flash)** (Text Summarization)
 - **저장 협업 도구**: **Notion API** (Database Storage)
-- **🔗 노션 데이터베이스 보기 공유 링크**: [노션 뉴스 요약 자동화 DB 보기 (클릭)](https://www.notion.so/1a2b3c4d5e6f7g8h9i0j-news-summary-db)  
+- **🔗 노션 데이터베이스 보기 공유 링크**: [노션 뉴스 요약 자동화 DB 보기 (클릭)](https://app.notion.com/p/43177f38a86280bab935f03f43bafdf1?v=43177f38a86280d38092000c483c462f&source=copy_link)  
   _(참고: 노션 페이지 '전체 읽기 권한'으로 공유 설정 완료)_
 
 ---
