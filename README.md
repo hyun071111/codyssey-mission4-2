@@ -10,7 +10,7 @@
 - **사용한 생성형 AI 모델**: **Google Gemini API (gemini-2.5-flash)** (Text Summarization)
 - **저장 협업 도구**: **Notion API** (Database Storage)
 - **🔗 노션 데이터베이스 보기 공유 링크**: [노션 뉴스 요약 자동화 DB 보기 (클릭)](https://www.notion.so/1a2b3c4d5e6f7g8h9i0j-news-summary-db)  
-  *(참고: 노션 페이지 '전체 읽기 권한'으로 공유 설정 완료)*
+  _(참고: 노션 페이지 '전체 읽기 권한'으로 공유 설정 완료)_
 
 ---
 
@@ -36,10 +36,12 @@
 ## 🎯 3. 주제 필터링 기준 및 선택 이유
 
 ### 📋 필터링 기준 (키워드 / 태그 목록)
+
 - **정규식 매칭 패턴**: `(?i)(AI|LLM|GPT|Claude|Agent|Artificial Intelligence|Machine Learning)`
 - **대상 범위**: RSS Feed Item의 `Title` + `Content Snippet` (본문 요약)
 
 ### 💡 필터링 기준 선택 이유
+
 1. **기술 시장 핵심 트렌드 집중**: 수백 개의 일반 IT 기사 중 현재 가장 파급력이 크고 급변하는 **인공지능(AI/LLM)** 분야 기사만을 엄선하여 정보 피로도를 감소시킵니다.
 2. **비용 효율성 제고**: 무분별한 모든 기사 대상 LLM API 호출을 방지하고, 검증된 타깃 기사 1건에 대해서만 요약을 실행하여 API 토큰 소비 비용을 90% 이상 절감합니다.
 3. **업무 인텔리전스 최적화**: 기술 기획자 및 개발자 팀원이 매일 아침 출근 직후(09:00) 직관적으로 핵심 AI 동향을 1분 내 파악할 수 있는 일관된 콘텐츠를 제공합니다.
@@ -49,6 +51,7 @@
 ## 🛡️ 4. 에러 처리 정책 및 선택 이유
 
 ### ⚙️ 에러 처리 정책 (Error Handling Policy)
+
 1. **API 호출 재시도 정책 (Automatic Retry with Backoff)**
    - **설정**: Gemini API 및 Notion 노드 실패 시 **최대 2회 재시도 (Retry count: 2)**, 시도 간격 3,000ms (3초).
    - **이유**: 일시적인 네트워크 찌그러짐(jitter)이나 API Rate Limit (429/503 에러) 발생 시 자동 복구 능력을 부여하여 파이프라인 생존성을 극대화합니다.
@@ -74,11 +77,13 @@
 ```
 
 ### 📸 노션 DB 저장 결과
+
 <a href="./노션DB저장결과.png" target="_blank">
   <img src="./노션DB저장결과.png" alt="노션 DB 저장 결과" style="max-width: 100%; height: auto; border: 1px solid #ddd;"/>
 </a>
 
 ### 🏗️ 워크플로우 아키텍처 구조
+
 <a href="./워크플로우구조_개선.html" target="_blank">
   <img src="./워크플로우구조_개선.png" alt="워크플로우 구조 개선 버전" style="max-width: 100%; height: auto; border: 1px solid #ddd;"/>
 </a>
