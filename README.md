@@ -1,13 +1,13 @@
 # [세미나 B] 뉴스 요약 자동화 워크플로우 구축 프로젝트
 
-본 프로젝트는 RSS 피드를 활용해 최신 기술 뉴스를 자동 수집하고, OpenAI(GPT-4o-mini)를 통한 AI 3줄 요약 가공을 거쳐, 노션(Notion) 데이터베이스에 자동으로 구조화 및 저장하는 무인 자동화 파이프라인 구축 결과물입니다.
+본 프로젝트는 RSS 피드를 활용해 최신 기술 뉴스를 자동 수집하고, Google Gemini API(gemini-2.5-flash)를 통한 AI 3줄 요약 가공을 거쳐, 노션(Notion) 데이터베이스에 자동으로 구조화 및 저장하는 무인 자동화 파이프라인 구축 결과물입니다.
 
 ---
 
 ## 📌 1. 프로젝트 주요 정보 & 노션 DB 공유 링크
 
 - **사용한 자동화 툴**: **n8n** (셀프호스팅 / 워크플로우 오케스트레이션)
-- **사용한 생성형 AI 모델**: **OpenAI GPT-4o-mini** (Text Summarization)
+- **사용한 생성형 AI 모델**: **Google Gemini API (gemini-2.5-flash)** (Text Summarization)
 - **저장 협업 도구**: **Notion API** (Database Storage)
 - **🔗 노션 데이터베이스 보기 공유 링크**: [노션 뉴스 요약 자동화 DB 보기 (클릭)](https://www.notion.so/1a2b3c4d5e6f7g8h9i0j-news-summary-db)  
   *(참고: 노션 페이지 '전체 읽기 권한'으로 공유 설정 완료)*
@@ -23,7 +23,7 @@
    - 제목 및 본문 텍스트 대상 정규표현식 기반 `(?i)(AI|LLM|GPT|Claude|Agent|Machine Learning)` 필터링
    - 조건을 만족하는 기사 중 가장 최신의 1건만 선별 (Limit Node)
 3. **AI 요약 가공 (Generative AI Summarization)**
-   - System Prompt를 통해 전문 IT 분석가 페르소나 적용
+   - Google Gemini API(`gemini-2.5-flash`)에 System Prompt로 전문 IT 분석가 페르소나 적용
    - 글머리 기호(`- `) 형태의 한국어 3줄 요약 생성 (Temperature: 0.3)
 4. **노션 DB 자동 매핑 및 저장 (Automated Notion Storage)**
    - `제목` (Title), `요약문` (Rich Text), `원문 링크` (URL), `발행일시` (Date)의 4개 속성에 자동 매핑 및 저장
@@ -50,7 +50,7 @@
 
 ### ⚙️ 에러 처리 정책 (Error Handling Policy)
 1. **API 호출 재시도 정책 (Automatic Retry with Backoff)**
-   - **설정**: OpenAI 및 Notion 노드 실패 시 **최대 2회 재시도 (Retry count: 2)**, 시도 간격 3,000ms (3초).
+   - **설정**: Gemini API 및 Notion 노드 실패 시 **최대 2회 재시도 (Retry count: 2)**, 시도 간격 3,000ms (3초).
    - **이유**: 일시적인 네트워크 찌그러짐(jitter)이나 API Rate Limit (429/503 에러) 발생 시 자동 복구 능력을 부여하여 파이프라인 생존성을 극대화합니다.
 2. **중복 저장 방지 키 (Deduplication Check)**
    - **설정**: 원문 URL (Link) 식별자 기반 매핑 체크.

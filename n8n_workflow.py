@@ -22,9 +22,10 @@ MAX_RETRIES = 2
 RETRY_DELAY = 3  # seconds
 
 # 환경 변수에서 API 키 로드
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 NOTION_API_KEY = os.getenv("NOTION_API_KEY", "")
 NOTION_DATABASE_ID = os.getenv("NOTION_DATABASE_ID", "")
+GEMINI_MODEL = "gemini-2.5-flash"
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -59,40 +60,41 @@ def filter_articles(articles: List[Dict], keywords: List[str]) -> List[Dict]:
     return filtered
 
 
-def summarize_with_openai(text: str, max_retries: int = MAX_RETRIES) -> Optional[str]:
-    """OpenAI API로 요약 생성 (3줄 이내)"""
-    if not OPENAI_API_KEY:
-        logger.warning("OPENAI_API_KEY가 설정되지 않음")
+def summarize_with_gemini(text: str, max_retries: int = MAX_RETRIES) -> Optional[str]:
+    """Gemini API로 요약 생성 (3줄 이내)"""
+    if not GEMINI_API_KEY:
+        logger.warning("GEMINI_API_KEY가 설정되지 않음")
         return None
 
-    prompt = f"""당신은 IT/기술 전문 뉴스 요약 에이전트입니다.
+    system_prompt = """당신은 IT/기술 전문 뉴스 요약 에이전트입니다.
 전달받은 뉴스 기사를 읽고, 바쁜 기획자와 개발자를 위해 한국어로 정확히 3줄 이내로 핵심을 요약해주세요.
 
 규칙:
 1. 3개의 글머리 기호(- )로 구성
-2. 핵심 사실만 다루며 3줄을 넘지 않음
+2. 매력적이고 이해하기 쉬운 한국어 톤앤매너 사용
+3. 핵심 사실만 다루며 3줄을 넘지 않음"""
 
-제목: {text[:200]}
-내용: {text[:3000]}"""
+    user_prompt = f"제목: {text[:200]}\n내용: {text[200:3200]}"
 
-    headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
     data = {
-        "model": "gpt-4o-mini",
-        "messages": [{"role": "system", "content": "요약 전문가"}, {"role": "user", "content": prompt}],
-        "temperature": 0.3,
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "generationConfig": {"temperature": 0.3},
     }
 
     for attempt in range(max_retries):
         try:
-            resp = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=data)
+            resp = requests.post(url, headers=headers, json=data, timeout=30)
             resp.raise_for_status()
             result = resp.json()
-            summary = result["choices"][0]["message"]["content"].strip()
+            summary = result["candidates"][0]["content"]["parts"][0]["text"].strip()
             # 3줄 요약 검증
             lines = [l for l in summary.split('\n') if l.strip()]
             return '\n'.join(lines[:3])
         except Exception as e:
-            logger.warning(f"OpenAI API 시도 {attempt+1}/{max_retries} 실패: {e}")
+            logger.warning(f"Gemini API 시도 {attempt+1}/{max_retries} 실패: {e}")
             if attempt < max_retries - 1:
                 time.sleep(RETRY_DELAY * (attempt + 1))
     return None
@@ -184,8 +186,8 @@ def run_workflow():
         logger.info("중복 기사 스킵")
         return
 
-    # 5. AI 요약
-    summary = summarize_with_openai(f"제목: {target['title']}\n링크: {target['link']}\n내용: {target['contentSnippet']}")
+    # 5. AI 요약 (Gemini)
+    summary = summarize_with_gemini(f"제목: {target['title']}\n링크: {target['link']}\n내용: {target['contentSnippet']}")
     if not summary:
         logger.error("요약 생성 실패")
         return
