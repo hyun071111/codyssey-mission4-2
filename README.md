@@ -80,5 +80,5 @@
 
 ### 🏗️ 워크플로우 아키텍처 구조
 <a href="./워크플로우구조_개선.html" target="_blank">
-  <iframe src="./워크플로우구조_개선.html" width="800" height="600" style="border: 1px solid #ddd; max-width: 100%; height: auto;" title="워크플로우 구조"></iframe>
+  <img src="./워크플로우구조_개선.png" alt="워크플로우 구조 개선 버전" style="max-width: 100%; height: auto; border: 1px solid #ddd;"/>
 </a>

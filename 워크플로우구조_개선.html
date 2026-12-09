@@ -1,149 +1,443 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
-    <title>뉴스 요약 자동화 워크플로우 아키텍처</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>뉴스 요약 자동화 워크플로우</title>
+    <meta name="claude:search"
+        content="Korean visual workflow diagram of an automated news summary pipeline. It fetches TechCrunch RSS, filters AI articles, picks the latest one, checks for duplicates, summarizes it with Gemini and saves it to Notion. Seven color-coded step cards on a metro-style track with a legend. Also called an architecture diagram or flowchart.">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 20px; line-height: 1.6; }
-        .diagram { display: flex; flex-direction: column; gap: 20px; max-width: 800px; margin: 0 auto; }
-        .step { display: flex; gap: 15px; align-items: center; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; background: #f9f9f9; }
-        .step-number { font-size: 24px; font-weight: bold; color: #2563eb; min-width: 40px; text-align: center; }
-        .step-content { flex: 1; }
-        .step-title { font-weight: bold; margin-bottom: 8px; }
-        .step-detail { color: #666; font-size: 14px; }
-        .arrow { font-size: 20px; color: #666; }
-        .critical { border-color: #ef4444; background: #fef2f2; }
-        .external { border-color: #10b981; background: #f0fdf4; }
-        .decision { border-color: #f59e0b; background: #fffbeb; }
-        svg { max-width: 100%; height: auto; }
+        :root {
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            --bg: #f5f6fa;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #5b667a;
+            --line: #dde2ec;
+            --n: #64748b;
+            --g: #10b981;
+            --a: #f59e0b;
+            --r: #ef4444;
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0c111d;
+                --surface: #151b2b;
+                --text: #e6eaf3;
+                --muted: #9aa5b8;
+                --line: #2a3349;
+                --n: #94a3b8;
+                --g: #34d399;
+                --a: #fbbf24;
+                --r: #f87171;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0c111d;
+            --surface: #151b2b;
+            --text: #e6eaf3;
+            --muted: #9aa5b8;
+            --line: #2a3349;
+            --n: #94a3b8;
+            --g: #34d399;
+            --a: #fbbf24;
+            --r: #f87171;
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 36px 20px 64px
+        }
+
+        /* hero */
+        h1 {
+            font-size: clamp(28px, 5vw, 44px);
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+            margin: 0 0 12px;
+            font-weight: 700
+        }
+
+        .lead {
+            margin: 0;
+            max-width: 34em;
+            color: var(--muted);
+            font-size: 17px
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 20px;
+            margin: 22px 0 44px;
+            padding: 0;
+            list-style: none;
+            font-size: 14px
+        }
+
+        .legend li {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .legend i {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--c);
+            flex: none
+        }
+
+        /* type colors */
+        .n {
+            --c: var(--n)
+        }
+
+        .g {
+            --c: var(--g)
+        }
+
+        .a {
+            --c: var(--a)
+        }
+
+        .r {
+            --c: var(--r)
+        }
+
+        /* phases */
+        .row-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 14px;
+            margin: 0 0 22px;
+            padding-left: 12px;
+            border-left: 4px solid var(--text)
+        }
+
+        .row-head h2 {
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: -0.02em
+        }
+
+        .row-head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .link {
+            margin: 34px 0 30px;
+            text-align: center
+        }
+
+        .link span {
+            display: inline-block;
+            padding: 6px 16px;
+            border: 1px dashed var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        /* track + stations (mobile first: vertical) */
+        .grid {
+            --gap: 30px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: var(--gap)
+        }
+
+        .step {
+            --ink: color-mix(in srgb, var(--c) 55%, var(--text));
+            position: relative;
+            padding-left: 56px
+        }
+
+        .badge {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 3px solid var(--c);
+            background: var(--surface);
+            color: var(--ink);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 16px;
+            z-index: 1
+        }
+
+        .step::before {
+            content: "";
+            position: absolute;
+            left: 17.5px;
+            top: 44px;
+            width: 3px;
+            height: calc(100% + var(--gap) - 57px);
+            background: var(--c);
+            opacity: .35;
+            border-radius: 2px
+        }
+
+        .step::after {
+            content: "";
+            position: absolute;
+            left: 12px;
+            top: calc(100% + var(--gap) - 13px);
+            border-top: 9px solid var(--c);
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            opacity: .6
+        }
+
+        .step:last-child::before,
+        .step:last-child::after {
+            display: none
+        }
+
+        .card {
+            height: 100%;
+            padding: 16px 16px 18px;
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--c) 7%, var(--surface));
+            border: 1px solid color-mix(in srgb, var(--c) 40%, transparent)
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink);
+            background: color-mix(in srgb, var(--c) 18%, transparent)
+        }
+
+        .card h3 {
+            margin: 10px 0 2px;
+            font-size: 18px;
+            letter-spacing: -0.02em
+        }
+
+        .say {
+            margin: 0;
+            font-size: 15px
+        }
+
+        .tech {
+            margin: 12px 0 0;
+            padding-top: 10px;
+            border-top: 1px dashed color-mix(in srgb, var(--c) 40%, transparent);
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7
+        }
+
+        code {
+            font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+            font-size: 12px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+            color: var(--text);
+            word-break: break-all
+        }
+
+        .note {
+            margin: 12px 0 0;
+            padding: 6px 10px;
+            border: 1px dashed color-mix(in srgb, var(--c) 60%, transparent);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink)
+        }
+
+        .end .card {
+            border-style: dashed;
+            background: transparent
+        }
+
+        /* desktop: horizontal track */
+        @media (min-width:880px) {
+            .grid {
+                --gap: 26px;
+                grid-template-columns: repeat(4, minmax(0, 1fr))
+            }
+
+            .step {
+                display: flex;
+                flex-direction: column;
+                padding: 52px 0 0
+            }
+
+            .card {
+                flex: 1
+            }
+
+            .step::before {
+                left: 44px;
+                top: 17.5px;
+                width: calc(100% + var(--gap) - 57px);
+                height: 3px
+            }
+
+            .step::after {
+                left: calc(100% + var(--gap) - 13px);
+                top: 12px;
+                border-top: 7px solid transparent;
+                border-bottom: 7px solid transparent;
+                border-left: 9px solid var(--c);
+                border-right: 0
+            }
+        }
     </style>
 </head>
+
 <body>
-<h2>뉴스 요약 자동화 워크플로우 아키텍처 (엔지니어 관점)</h2>
+    <main class="wrap">
+        <h1>뉴스 요약 자동화 워크플로우</h1>
+        <p class="lead">TechCrunch에서 AI 기사 한 건을 골라 Gemini로 요약하고, Notion에 저장하는 7단계 흐름입니다.</p>
+        <ul class="legend" aria-label="범례">
+            <li class="n"><i></i>일반 처리</li>
+            <li class="g"><i></i>외부 연동 (API·키)</li>
+            <li class="a"><i></i>판단·필터</li>
+            <li class="r"><i></i>실패 지점</li>
+        </ul>
 
-<div class="diagram">
-    <div class="step external">
-        <div class="step-number">1</div>
-        <div class="step-content">
-            <div class="step-title">환경 설정</div>
-            <div class="step-detail">.env 파일: GEMINI_API_KEY, NOTION_API_KEY, NOTION_DATABASE_ID</div>
-        </div>
-        <div class="arrow">↓</div>
-    </div>
+        <section aria-labelledby="p1">
+            <div class="row-head">
+                <h2 id="p1">수집 · 선별</h2>
+                <p>RSS에서 AI 기사 1건 뽑기</p>
+            </div>
+            <ol class="grid">
+                <li class="step g">
+                    <span class="badge">1</span>
+                    <div class="card">
+                        <span class="tag">외부 연동</span>
+                        <h3>환경 설정</h3>
+                        <p class="say">API 키와 DB 주소를 불러와요.</p>
+                        <p class="tech"><code>.env</code><br><code>GEMINI_API_KEY</code> <code>NOTION_API_KEY</code>
+                            <code>NOTION_DATABASE_ID</code>
+                        </p>
+                    </div>
+                </li>
+                <li class="step n">
+                    <span class="badge">2</span>
+                    <div class="card">
+                        <span class="tag">일반 처리</span>
+                        <h3>RSS 수집</h3>
+                        <p class="say">TechCrunch 최신 글 목록을 가져와요.</p>
+                        <p class="tech">TechCrunch RSS → <code>feedparser</code> → article 리스트</p>
+                    </div>
+                </li>
+                <li class="step a">
+                    <span class="badge">3</span>
+                    <div class="card">
+                        <span class="tag">판단·필터</span>
+                        <h3>필터링</h3>
+                        <p class="say">AI 관련 기사만 남겨요.</p>
+                        <p class="tech">제목 + 본문에서 AI 키워드 <code>REGEX</code> 매칭</p>
+                    </div>
+                </li>
+                <li class="step n">
+                    <span class="badge">4</span>
+                    <div class="card">
+                        <span class="tag">일반 처리</span>
+                        <h3>최신 1건 선택</h3>
+                        <p class="say">가장 최근 기사 하나만 골라요.</p>
+                        <p class="tech"><code>pubDate</code> 내림차순 정렬 → 첫 번째 항목</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
 
-    <div class="step">
-        <div class="step-number">2</div>
-        <div class="step-content">
-            <div class="step-title">RSS 수집</div>
-            <div class="step-detail">TechCrunch RSS → feedparser → article 리스트</div>
-        </div>
-        <div class="arrow">↓</div>
-    </div>
+        <div class="link"><span>선별된 AI 기사 1건을 들고 다음 단계로</span></div>
 
-    <div class="step decision">
-        <div class="step-number">3</div>
-        <div class="step-content">
-            <div class="step-title">필터링</div>
-            <div class="step-detail">AI 키워드 REGEX 매칭 (title+content)</div>
-        </div>
-        <div class="arrow">↓</div>
-    </div>
-
-    <div class="step">
-        <div class="step-number">4</div>
-        <div class="step-content">
-            <div class="step-title">최신 1건 선택</div>
-            <div class="step-detail">pubDate 내림차순 정렬 → 첫 번째 항목</div>
-        </div>
-        <div class="arrow">↓</div>
-    </div>
-
-    <div class="step critical">
-        <div class="step-number">5</div>
-        <div class="step-content">
-            <div class="step-title">중복 체크</div>
-            <div class="step-detail">saved_urls.json 해시 비교</div>
-        </div>
-        <div class="arrow">↓</div>
-    </div>
-
-    <div class="step external">
-        <div class="step-number">6</div>
-        <div class="step-content">
-            <div class="step-title">Gemini 요약</div>
-            <div class="step-detail">POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent<br>재시도: 2회, 3초 간격</div>
-        </div>
-        <div class="arrow">↓</div>
-    </div>
-
-    <div class="step external">
-        <div class="step-number">7</div>
-        <div class="step-content">
-            <div class="step-title">Notion 저장</div>
-            <div class="step-detail">POST https://api.notion.com/v1/pages → 속성 매핑 (이름, 요약문, 링크, 날짜)</div>
-        </div>
-    </div>
-</div>
-
-<figure>
-    <svg width="800" height="400" viewBox="0 0 800 400" role="img" aria-label="뉴스 요약 워크플로우 흐름도">
-        <defs>
-            <marker id="arrowhead" markerWidth="10" markerHeight="7"
-                    refX="9" refY="3.5" orient="auto">
-                <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
-            </marker>
-        </defs>
-
-        <!-- 노드 -->
-        <rect x="50" y="50" width="120" height="60" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
-        <text x="110" y="85" text-anchor="middle" font-size="12" fill="#166534">환경 설정</text>
-
-        <rect x="200" y="80" width="120" height="60" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
-        <text x="260" y="105" text-anchor="middle" font-size="12" fill="#166534">RSS 수집</text>
-
-        <rect x="350" y="110" width="120" height="60" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
-        <text x="410" y="135" text-anchor="middle" font-size="12" fill="#78350f">필터링</text>
-
-        <rect x="500" y="140" width="120" height="60" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
-        <text x="560" y="165" text-anchor="middle" font-size="12" fill="#166534">최신 1건</text>
-
-        <rect x="650" y="170" width="120" height="60" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
-        <text x="710" y="195" text-anchor="middle" font-size="12" fill="#991b1b">중복 체크</text>
-
-        <rect x="50" y="250" width="120" height="60" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
-        <text x="110" y="275" text-anchor="middle" font-size="12" fill="#166534">Gemini 요약</text>
-
-        <rect x="200" y="280" width="120" height="60" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
-        <text x="260" y="305" text-anchor="middle" font-size="12" fill="#166534">Notion 저장</text>
-
-        <!-- 화살표 -->
-        <path d="M 170 85 L 200 85" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-        <path d="M 320 115 L 350 115" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-        <path d="M 470 145 L 500 145" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-        <path d="M 620 175 L 650 175" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-        <path d="M 770 205 L 800 205" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-
-        <path d="M 170 295 L 200 295" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-        <path d="M 320 315 L 350 315" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
-
-        <!-- 레이블 -->
-        <text x="110" y="95" text-anchor="middle" font-size="10" fill="#666">API 키 설정</text>
-        <text x="260" y="120" text-anchor="middle" font-size="10" fill="#666">TechCrunch RSS</text>
-        <text x="410" y="145" text-anchor="middle" font="10" fill="#666">AI 키워드 매칭</text>
-        <text x="560" y="170" text-anchor="middle" font-size="10" fill="#666">최신 기사 선택</text>
-        <text x="710" y="200" text-anchor="middle" font-size="10" fill="#666">URL 중복 확인</text>
-        <text x="110" y="285" text-anchor="middle" font-size="10" fill="#666">Gemini API 호출</text>
-        <text x="260" y="310" text-anchor="middle" font-size="10" fill="#666">Notion DB 저장</text>
-    </svg>
-    <figcaption>뉴스 요약 자동화 워크플로우 아키텍처 흐름도</figcaption>
-</figure>
-
-<h3>주요 변경점</h3>
-<ul>
-    <li><strong>의사결정 강조:</strong> 필터링 단계에 노란색 배경 추가</li>
-    <li><strong>외부 의존성:</strong> API 호출 노드는 녹색으로 구분</li>
-    <li><strong>실패 지점:</strong> 중복 체크 단계에 빨간색으로 표시</li>
-    <li><strong>데이터 흐름:</strong> 화살표에 방향성 있는 마커 추가</li>
-</ul>
+        <section aria-labelledby="p2">
+            <div class="row-head">
+                <h2 id="p2">검증 · 요약 · 저장</h2>
+                <p>중복을 걸러내고 요약해서 Notion에 넣기</p>
+            </div>
+            <ol class="grid">
+                <li class="step r">
+                    <span class="badge">5</span>
+                    <div class="card">
+                        <span class="tag">실패 지점</span>
+                        <h3>중복 체크</h3>
+                        <p class="say">이미 저장한 기사인지 확인해요.</p>
+                        <p class="tech"><code>saved_urls.json</code> 해시 비교</p>
+                        <p class="note">이미 있으면 여기서 종료</p>
+                    </div>
+                </li>
+                <li class="step g">
+                    <span class="badge">6</span>
+                    <div class="card">
+                        <span class="tag">외부 연동</span>
+                        <h3>Gemini 요약</h3>
+                        <p class="say">AI가 기사를 짧게 요약해요.</p>
+                        <p class="tech"><code>POST</code> generativelanguage.googleapis.com<br>모델
+                            <code>gemini-2.5-flash</code>
+                        </p>
+                        <p class="note">↻ 실패 시 3초 간격으로 2회 재시도</p>
+                    </div>
+                </li>
+                <li class="step g">
+                    <span class="badge">7</span>
+                    <div class="card">
+                        <span class="tag">외부 연동</span>
+                        <h3>Notion 저장</h3>
+                        <p class="say">요약을 Notion DB에 새 페이지로 저장해요.</p>
+                        <p class="tech"><code>POST</code> api.notion.com/v1/pages<br>속성 매핑: 이름 · 요약문 · 링크 · 날짜</p>
+                    </div>
+                </li>
+                <li class="step g end">
+                    <span class="badge">✓</span>
+                    <div class="card">
+                        <span class="tag">완료</span>
+                        <h3>저장 완료</h3>
+                        <p class="say">Notion에 오늘의 AI 뉴스 요약이 쌓였어요.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+    </main>
 </body>
+
 </html>
