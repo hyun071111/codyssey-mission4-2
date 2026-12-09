@@ -74,7 +74,11 @@
 ```
 
 ### 📸 노션 DB 저장 결과
-![노션DB저장결과](./노션DB저장결과.png)
+<a href="./노션DB저장결과.png" target="_blank">
+  <img src="./노션DB저장결과.png" alt="노션 DB 저장 결과" style="max-width: 100%; height: auto; border: 1px solid #ddd;"/>
+</a>
 
 ### 🏗️ 워크플로우 아키텍처 구조
-![워크플로우구조](./워크플로우구조.png)
+<a href="./워크플로우구조_개선.html" target="_blank">
+  <img src="./워크플로우구조_개선.html" alt="워크플로우 구조 개선 버전" style="max-width: 100%; height: auto; border: 1px solid #ddd;"/>
+</a>
