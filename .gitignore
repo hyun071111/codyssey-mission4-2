@@ -1,0 +1,12 @@
+# 환경 변수 (API 키 포함 - 절대 커밋 금지)
+.env
+
+# 중복 저장 방지 로컬 상태
+saved_urls.json
+
+# Python
+__pycache__/
+*.pyc
+
+# 로그
+*.log

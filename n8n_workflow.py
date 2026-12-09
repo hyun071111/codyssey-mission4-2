@@ -14,6 +14,19 @@ import logging
 import feedparser
 import requests
 
+# .env 파일 로드 (python-dotenv 의존성 없이 수동 파싱)
+def load_env(path: str = ".env"):
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                os.environ.setdefault(key.strip(), value.strip())
+
+load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
 # 설정
 RSS_URLS = ["https://feeds.feedburner.com/TechCrunch/"]
 FILTER_KEYWORDS = ["AI", "LLM", "GPT", "Claude", "Agent", "Artificial Intelligence", "Machine Learning"]
@@ -112,17 +125,18 @@ def save_to_notion(title: str, summary: str, url: str, pubDate: str) -> bool:
         "Notion-Version": "2022-06-28"
     }
 
-    # pubDate 파싱 (RSS 형식 -> ISO)
+    # pubDate 파싱 (RSS RFC 2822 형식 -> ISO)
     try:
-        dt = datetime.strptime(pubDate[:25], "%a, %d %b %Y %H:%M:%S %Z")
-        iso_date = dt.strftime("%Y-%m-%d")
-    except:
+        from email.utils import parsedate_to_datetime
+        iso_date = parsedate_to_datetime(pubDate).strftime("%Y-%m-%d")
+    except Exception:
         iso_date = datetime.now().strftime("%Y-%m-%d")
 
     data = {
         "parent": {"database_id": NOTION_DATABASE_ID},
         "properties": {
-            "제목": {"title": [{"text": {"content": title}}]},
+            # 실제 노션 DB의 title 속성명은 '이름'
+            "이름": {"title": [{"text": {"content": title}}]},
             "요약문": {"rich_text": [{"text": {"content": summary}}]},
             "원문 링크": {"url": url},
             "발행일시": {"date": {"start": iso_date}}
@@ -146,9 +160,10 @@ def check_duplicate(url: str) -> bool:
     """중복 저장 방지 (URL 해시 체크)"""
     if not os.path.exists("saved_urls.json"):
         return False
-    with open("saved_urls.json", "r") as f:
+    with open("saved_urls.json", "r", encoding="utf-8") as f:
         saved = json.load(f)
-    return hashlib.md5(url.encode()).hexdigest() in saved
+    h = hashlib.md5(url.encode()).hexdigest()
+    return any(e.get("hash") == h for e in saved)
 
 
 def mark_saved(url: str):
