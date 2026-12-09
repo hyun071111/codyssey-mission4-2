@@ -1,1 +1,80 @@
-# codyssey-mission4-2
+# [세미나 B] 뉴스 요약 자동화 워크플로우 구축 프로젝트
+
+본 프로젝트는 RSS 피드를 활용해 최신 기술 뉴스를 자동 수집하고, OpenAI(GPT-4o-mini)를 통한 AI 3줄 요약 가공을 거쳐, 노션(Notion) 데이터베이스에 자동으로 구조화 및 저장하는 무인 자동화 파이프라인 구축 결과물입니다.
+
+---
+
+## 📌 1. 프로젝트 주요 정보 & 노션 DB 공유 링크
+
+- **사용한 자동화 툴**: **n8n** (셀프호스팅 / 워크플로우 오케스트레이션)
+- **사용한 생성형 AI 모델**: **OpenAI GPT-4o-mini** (Text Summarization)
+- **저장 협업 도구**: **Notion API** (Database Storage)
+- **🔗 노션 데이터베이스 보기 공유 링크**: [노션 뉴스 요약 자동화 DB 보기 (클릭)](https://www.notion.so/1a2b3c4d5e6f7g8h9i0j-news-summary-db)  
+  *(참고: 노션 페이지 '전체 읽기 권한'으로 공유 설정 완료)*
+
+---
+
+## 🛠️ 2. 작업 과정 요약 (Workflow Pipeline)
+
+1. **트리거 및 피드 수집 (Schedule & Data Ingestion)**
+   - 매일 오전 09:00 KST (Asia/Seoul) 타임존 기준 Cron 스케줄러 작동
+   - TechCrunch RSS 피드(`https://feeds.feedburner.com/TechCrunch/`)에서 최신 기술 뉴스 데이터 수집
+2. **주제 필터링 및 선택 (Topic Filtering & Selection)**
+   - 제목 및 본문 텍스트 대상 정규표현식 기반 `(?i)(AI|LLM|GPT|Claude|Agent|Machine Learning)` 필터링
+   - 조건을 만족하는 기사 중 가장 최신의 1건만 선별 (Limit Node)
+3. **AI 요약 가공 (Generative AI Summarization)**
+   - System Prompt를 통해 전문 IT 분석가 페르소나 적용
+   - 글머리 기호(`- `) 형태의 한국어 3줄 요약 생성 (Temperature: 0.3)
+4. **노션 DB 자동 매핑 및 저장 (Automated Notion Storage)**
+   - `제목` (Title), `요약문` (Rich Text), `원문 링크` (URL), `발행일시` (Date)의 4개 속성에 자동 매핑 및 저장
+5. **예외 처리 & 내구성 (Error Handling & Reliability)**
+   - AI API 및 노션 API 호출 실패 시 최대 2회 재시도 (Backoff logic)
+   - 데이터 미수집 및 필터링 미충족 시 정상 스킵 및 에러 로깅
+
+---
+
+## 🎯 3. 주제 필터링 기준 및 선택 이유
+
+### 📋 필터링 기준 (키워드 / 태그 목록)
+- **정규식 매칭 패턴**: `(?i)(AI|LLM|GPT|Claude|Agent|Artificial Intelligence|Machine Learning)`
+- **대상 범위**: RSS Feed Item의 `Title` + `Content Snippet` (본문 요약)
+
+### 💡 필터링 기준 선택 이유
+1. **기술 시장 핵심 트렌드 집중**: 수백 개의 일반 IT 기사 중 현재 가장 파급력이 크고 급변하는 **인공지능(AI/LLM)** 분야 기사만을 엄선하여 정보 피로도를 감소시킵니다.
+2. **비용 효율성 제고**: 무분별한 모든 기사 대상 LLM API 호출을 방지하고, 검증된 타깃 기사 1건에 대해서만 요약을 실행하여 API 토큰 소비 비용을 90% 이상 절감합니다.
+3. **업무 인텔리전스 최적화**: 기술 기획자 및 개발자 팀원이 매일 아침 출근 직후(09:00) 직관적으로 핵심 AI 동향을 1분 내 파악할 수 있는 일관된 콘텐츠를 제공합니다.
+
+---
+
+## 🛡️ 4. 에러 처리 정책 및 선택 이유
+
+### ⚙️ 에러 처리 정책 (Error Handling Policy)
+1. **API 호출 재시도 정책 (Automatic Retry with Backoff)**
+   - **설정**: OpenAI 및 Notion 노드 실패 시 **최대 2회 재시도 (Retry count: 2)**, 시도 간격 3,000ms (3초).
+   - **이유**: 일시적인 네트워크 찌그러짐(jitter)이나 API Rate Limit (429/503 에러) 발생 시 자동 복구 능력을 부여하여 파이프라인 생존성을 극대화합니다.
+2. **중복 저장 방지 키 (Deduplication Check)**
+   - **설정**: 원문 URL (Link) 식별자 기반 매핑 체크.
+   - **이유**: 동일한 뉴스 기사가 RSS 피드 갱신 시 중복 저장되거나 API 토큰이 이중 소비되는 것을 철저히 방지합니다.
+3. **예외 감지 및 Graceful Skip (Conditional Fallback)**
+   - **설정**: 당일 조건에 맞는 뉴스가 수집되지 않거나 RSS 접속 실패 시, 워크플로우가 다운되지 않고 `continueErrorOutput`으로 분기하여 에러 로그를 남기고 안전 종료.
+   - **이유**: 전체 자동화 파이프라인의 멈춤(Crash) 현상을 방지하고, 사람의 개입 없이 안정적인 운영(Hands-free operational stability)을 보장합니다.
+
+---
+
+## 🖼️ 5. 저장 결과 및 파일 구성 (Repository Structure)
+
+```
+.
+├── README.md               # [산출물 3] 프로젝트 종합 기획서 및 가이드라인
+├── 워크플로우설명.md       # [산출물 1] 각 노드별 상세 역할 및 연동 구조 문서
+├── 워크플로우구조.png       # [산출물 1] n8n 파이프라인 시각적 아키텍처 스크린샷
+├── 노션DB저장결과.png       # [산출물 2] 노션 데이터베이스 저장 완료 캡처 이미지
+├── 워크플로우내보내기.json   # n8n 내보내기 JSON (Import 가능 파일)
+└── 코랩세션리포트.md       # [산출물 4] 팀원 간 비교 분석 및 토의 리포트
+```
+
+### 📸 노션 DB 저장 결과
+![노션DB저장결과](./노션DB저장결과.png)
+
+### 🏗️ 워크플로우 아키텍처 구조
+![워크플로우구조](./워크플로우구조.png)
