@@ -33,9 +33,17 @@ python n8n_workflow.py
 3. `워크플로우내보내기.json` 파일 선택 후 가져오기
 4. 환경 변수/자격 증명 연결 후 배포
 
----
+### 5. Docker 실행 (옵션)
+```bash
+# 1. docker-compose.yml 실행
+docker-compose up -d
 
-## 📌 프로젝트 주요 정보 & 노션 DB 공유 링크
+# 2. n8n 컨테이너 확인
+docker ps
+
+# 3. 브라우저에서 http://localhost:5678 접속
+# 4. 워크플로우 가져오기 후 실행
+```
 
 ---
 
@@ -68,7 +76,7 @@ python n8n_workflow.py
 
 ---
 
-## 🎯 3. 주제 필터링 기준 및 선택 이유
+## 🎯 4. 주제 필터링 기준 및 선택 이유
 
 ### 📋 필터링 기준 (키워드 / 태그 목록)
 
@@ -109,7 +117,7 @@ python n8n_workflow.py
 
 ---
 
-## 🛡️ 4. 에러 처리 정책 및 선택 이유
+## 🛡️ 5. 에러 처리 정책 및 선택 이유
 
 ### ⚙️ 에러 처리 정책 (Error Handling Policy)
 
@@ -138,7 +146,7 @@ python n8n_workflow.py
 
 ---
 
-## 🖼️ 5. 저장 결과 및 파일 구성 (Repository Structure)
+## 🖼️ 6. 저장 결과 및 파일 구성 (Repository Structure)
 
 ```
 .
