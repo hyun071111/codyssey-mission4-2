@@ -22,10 +22,11 @@ SMTP_HOST=smtp.gmail.com(선택)
 SMTP_PORT=587(선택)
 ```
 
-### 3. Python 스크립트 실행 검증
+### 3. Python 스크립트 실행 검증 (옵션)
 ```bash
 python n8n_workflow.py
 ```
+> 📌 참고: n8n_workflow.py는 검증/테스트 용도이며, 실제 운영은 n8n 워크플로우를 사용합니다.
 
 ### 4. n8n 워크플로우 가져오기
 1. n8n 대시보드 접속
