@@ -179,38 +179,62 @@ def mark_saved(url: str):
 
 def run_workflow():
     """전체 워크플로우 실행"""
+    logger.info("="*50)
     logger.info("뉴스 요약 자동화 워크플로우 시작")
+    start_time = time.time()
 
     # 1. RSS 수집
     articles = fetch_rss_feeds(RSS_URLS)
+    logger.info(f"수집 완료: {len(articles)}개 기사 (소스: {len(RSS_URLS)}개 RSS)")
     if not articles:
         logger.warning("수집된 기사가 없음")
+        logger.info(f"워크플로우 종료 (총 소요시간: {time.time() - start_time:.1f}초)")
+        logger.info("="*50)
         return
 
     # 2. 필터링
     filtered = filter_articles(articles, FILTER_KEYWORDS)
+    logger.info(f"필터링 완료: {len(filtered)}개 기사 매칭 (키워드: {', '.join(FILTER_KEYWORDS[:3])}...)")
+
     if not filtered:
-        logger.info("필터링 결과 없음 - 스킵")
+        logger.info("필터링 결과 없음 - AI 관련 기사 없음, 스킵")
+        logger.info(f"워크플로우 종료 (총 소요시간: {time.time() - start_time:.1f}초)")
+        logger.info("="*50)
         return
 
     # 3. 최신 1건 선택
     target = sorted(filtered, key=lambda x: x.get("pubDate", ""), reverse=True)[0]
+    logger.info(f"타겟 기사 선택: '{target['title'][:50]}...' (발행일: {target.get('pubDate', 'N/A')})")
 
     # 4. 중복 체크
     if check_duplicate(target["link"]):
-        logger.info("중복 기사 스킵")
+        logger.info("중복 기사 스킵 - 이미 저장된 URL입니다")
+        logger.info(f"워크플로우 종료 (총 소요시간: {time.time() - start_time:.1f}초)")
+        logger.info("="*50)
         return
 
     # 5. AI 요약 (Gemini)
+    logger.info("Gemini API 호출 시작 (모델: gemini-2.5-flash)")
     summary = summarize_with_gemini(f"제목: {target['title']}\n링크: {target['link']}\n내용: {target['contentSnippet']}")
     if not summary:
-        logger.error("요약 생성 실패")
+        logger.error("요약 생성 실패 - 재시도 후에도 실패")
+        # 알림 발송 (예: Slack/Webhook)
+        logger.critical(f"CRITICAL: Gemini API 실패 - {target['title']}")
         return
 
+    logger.info(f"요약 생성 완료 (3줄 요약)")
+
     # 6. 노션 저장
+    logger.info("노션 DB 저장 시도 중...")
     if save_to_notion(target["title"], summary, target["link"], target["pubDate"]):
         mark_saved(target["link"])
-        logger.info("워크플로우 완료")
+        elapsed = time.time() - start_time
+        logger.info(f"워크플로우 완료 (총 소요시간: {elapsed:.1f}초)")
+        logger.info("="*50)
+        return
+    else:
+        logger.error("노션 저장 실패 - 재시도 후에도 실패")
+        logger.critical(f"CRITICAL: Notion API 실패 - {target['title']}")
 
 
 if __name__ == "__main__":

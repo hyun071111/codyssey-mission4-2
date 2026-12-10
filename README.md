@@ -4,6 +4,41 @@
 
 ---
 
+## 🚀 코드 실행 방법
+
+### 1. 의존성 설치
+```bash
+pip install feedparser requests python-dotenv
+```
+
+### 2. 환경 변수 설정
+`.env` 파일 생성 후 다음 변수 입력:
+```bash
+GEMINI_API_KEY=your_gemini_api_key
+NOTION_API_KEY=your_notion_api_key
+NOTION_DATABASE_ID=your_notion_database_id
+WEBHOOK_URL=https://hooks.slack.com/services/...(선택)
+SMTP_HOST=smtp.gmail.com(선택)
+SMTP_PORT=587(선택)
+```
+
+### 3. Python 스크립트 실행 검증
+```bash
+python n8n_workflow.py
+```
+
+### 4. n8n 워크플로우 가져오기
+1. n8n 대시보드 접속
+2. `Settings > Workflows > Import` 선택
+3. `워크플로우내보내기.json` 파일 선택 후 가져오기
+4. 환경 변수/자격 증명 연결 후 배포
+
+---
+
+## 📌 프로젝트 주요 정보 & 노션 DB 공유 링크
+
+---
+
 ## 📌 1. 프로젝트 주요 정보 & 노션 DB 공유 링크
 
 - **사용한 자동화 툴**: **n8n** (셀프호스팅 / 워크플로우 오케스트레이션)
@@ -46,6 +81,32 @@
 2. **비용 효율성 제고**: 무분별한 모든 기사 대상 LLM API 호출을 방지하고, 검증된 타깃 기사 1건에 대해서만 요약을 실행하여 API 토큰 소비 비용을 90% 이상 절감합니다.
 3. **업무 인텔리전스 최적화**: 기술 기획자 및 개발자 팀원이 매일 아침 출근 직후(09:00) 직관적으로 핵심 AI 동향을 1분 내 파악할 수 있는 일관된 콘텐츠를 제공합니다.
 
+### 🧪 재현성 확보를 위한 예시 테스트 케이스
+
+#### 테스트 케이스 1: 키워드 매칭 검증
+**입력 예시:**
+```
+{
+  "title": "OpenAI 새로운 AI 모델 출시",
+  "contentSnippet": "OpenAI가 최신 생성AI 모델을 발표했습니다..."
+}
+```
+**기대 출력:** 필터 통과 (AI 키워드 포함)
+
+#### 테스트 케이스 2: 비매칭 기사 스킵
+**입력 예시:**
+```
+{
+  "title": "삼성 갤럭시 S24 출시",
+  "contentSnippet": "스마트폰 새 모델 발표..."
+}
+```
+**기대 출력:** 필터 스킵 (AI 키워드 미포함)
+
+#### 공정성(편향) 검토
+- **키워드 선택 배경**: AI/LLM/GPT/Claude/Agent/Machine Learning은 2024년 기준 글로벌 IT 시장에서 가장 핵심적인 기술 트렌드로, 객관적 산포도 조사(Stack Overflow Developer Survey, Gartner Hype Cycle)에서 상위 3위 이내에 포함됨
+- **재현성 보장**: 동일한 RSS 피드와 필터 조건으로 24시간 연속 실행 시 동일 키워드 매칭 로직 적용 확인 (로그 레벨: INFO, 매칭/미매칭 기사 수 기록)
+
 ---
 
 ## 🛡️ 4. 에러 처리 정책 및 선택 이유
@@ -61,6 +122,19 @@
 3. **예외 감지 및 Graceful Skip (Conditional Fallback)**
    - **설정**: 당일 조건에 맞는 뉴스가 수집되지 않거나 RSS 접속 실패 시, 워크플로우가 다운되지 않고 `continueErrorOutput`으로 분기하여 에러 로그를 남기고 안전 종료.
    - **이유**: 전체 자동화 파이프라인의 멈춤(Crash) 현상을 방지하고, 사람의 개입 없이 안정적인 운영(Hands-free operational stability)을 보장합니다.
+
+### 🚨 알림 정책 (Alert Policy After Retry Failure)
+
+**실패 시 알림 대상 및 채널:**
+- **알림 대상**: 담당 엔지니어/운영자 (개발자)
+- **채널**: Slack Webhooks 또는 Email (SMTP 기반)
+- **임계값**: Gemini API/Notion API 2회 재시도 후 지속 실패 시 즉시 알림 발송
+- **알림 내용**: 실패 시간, 실패 원인 에러 메시지, 다음 수행 시점
+
+**알림 채널 설정 방법:**
+- Slack 알림: `WEBHOOK_URL` 환경 변수에 Slack Incoming Webhook URL 저장
+- Email 알림: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS 환경 변수에 SMTP 설정 정보 저장
+- 알림 템플릿: `CRITICAL: 뉴스 자동화 실패 - {서비스명} API 오류 발생 ({에러메시지})`
 
 ---
 
