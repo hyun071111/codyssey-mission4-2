@@ -62,7 +62,7 @@ docker ps
 
 1. **트리거 및 피드 수집 (Schedule & Data Ingestion)**
    - 매일 오전 09:00 KST (Asia/Seoul) 타임존 기준 Cron 스케줄러 작동
-   - TechCrunch RSS 피드(`https://feeds.feedburner.com/TechCrunch/`)에서 최신 기술 뉴스 데이터 수집
+   - 전자신문(etnews) IT/기술 RSS 피드(`https://rss.etnews.com/Section902.xml`)에서 최신 기술 뉴스 데이터 수집
 2. **주제 필터링 및 선택 (Topic Filtering & Selection)**
    - 제목 및 본문 텍스트 대상 정규표현식 기반 `(?i)(AI|LLM|GPT|Claude|Agent|Machine Learning)` 필터링
    - 조건을 만족하는 기사 중 가장 최신의 1건만 선별 (Limit Node)
@@ -81,7 +81,7 @@ docker ps
 
 ### 📋 필터링 기준 (키워드 / 태그 목록)
 
-- **정규식 매칭 패턴**: `(?i)(AI|LLM|GPT|Claude|Agent|Artificial Intelligence|Machine Learning)`
+- **정규식 매칭 패턴**: `(?i)(AI|LLM|GPT|Claude|Agent|인공지능|머신러닝)`
 - **대상 범위**: RSS Feed Item의 `Title` + `Content Snippet` (본문 요약)
 
 ### 💡 필터링 기준 선택 이유
@@ -113,7 +113,7 @@ docker ps
 **기대 출력:** 필터 스킵 (AI 키워드 미포함)
 
 #### 공정성(편향) 검토
-- **키워드 선택 배경**: AI/LLM/GPT/Claude/Agent/Machine Learning은 2024년 기준 글로벌 IT 시장에서 가장 핵심적인 기술 트렌드로, 객관적 산포도 조사(Stack Overflow Developer Survey, Gartner Hype Cycle)에서 상위 3위 이내에 포함됨
+- **키워드 선택 배경**: AI/LLM/GPT/Claude/Agent/인공지능/머신러닝은 2024년 기준 글로벌 IT 시장에서 가장 핵심적인 기술 트렌드로, 객관적 산포도 조사(Stack Overflow Developer Survey, Gartner Hype Cycle)에서 상위 3위 이내에 포함됨
 - **재현성 보장**: 동일한 RSS 피드와 필터 조건으로 24시간 연속 실행 시 동일 키워드 매칭 로직 적용 확인 (로그 레벨: INFO, 매칭/미매칭 기사 수 기록)
 
 ---

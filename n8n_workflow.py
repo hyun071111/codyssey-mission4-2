@@ -28,8 +28,8 @@ def load_env(path: str = ".env"):
 load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 # 설정
-RSS_URLS = ["https://feeds.feedburner.com/TechCrunch/"]
-FILTER_KEYWORDS = ["AI", "LLM", "GPT", "Claude", "Agent", "Artificial Intelligence", "Machine Learning"]
+RSS_URLS = ["https://rss.etnews.com/Section902.xml"]  # 전자신문 IT/기획 RSS
+FILTER_KEYWORDS = ["AI", "LLM", "GPT", "Claude", "Agent", "인공지능", "머신러닝"]
 TARGET_ARTICLES = 5  # 최신 5개 기사 가져오기
 MAX_RETRIES = 2
 RETRY_DELAY = 3  # seconds

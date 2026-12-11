@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "url": "https://feeds.feedburner.com/TechCrunch/",
+        "url": "https://rss.etnews.com/Section902.xml",
         "options": {}
       },
       "id": "8c0e16bf-9fe6-47b5-9a2f-c165b68de61f",
@@ -33,7 +33,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const items = $input.all();\n\nconst matchedItems = items.filter((item) => {\n  const title = item.json.title || '';\n  const content = item.json.contentSnippet || item.json.content || '';\n  const text = `${title} ${content}`;\n\n  return /(AI|LLM|GPT|Claude|Agent|Artificial Intelligence|Machine Learning)/i.test(text);\n});\n\nconsole.log(`AI 관련 기사 필터링 완료: ${matchedItems.length}/${items.length}개`);\n\nreturn matchedItems;"
+        "jsCode": "const items = $input.all();\n\nconst matchedItems = items.filter((item) => {\n  const title = item.json.title || '';\n  const content = item.json.contentSnippet || item.json.content || '';\n  const text = `${title} ${content}`;\n\n  return /(AI|LLM|GPT|Claude|Agent|인공지능|머신러닝)/i.test(text);\n});\n\nconsole.log(`AI 관련 기사 필터링 완료: ${matchedItems.length}/${items.length}개`);\n\nreturn matchedItems;"
       },
       "id": "5f835d50-0779-480e-873c-28e37c7b6f7c",
       "name": "주제 필터링 (AI 관련 키워드)",
