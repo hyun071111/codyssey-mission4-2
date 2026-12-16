@@ -206,28 +206,38 @@ def run_workflow():
     sorted_articles = sorted(filtered, key=lambda x: x.get("pubDate", ""), reverse=True)[:TARGET_ARTICLES]
     logger.info(f"타것 기사 선택: {len(sorted_articles)}건 (최신순)")
 
+    # 4. 중복 제거 (원문 링크 URL 해시 키)
+    before_dedup = len(sorted_articles)
+    sorted_articles = [a for a in sorted_articles if not check_duplicate(a["link"])]
+    logger.info(f"중복 검사 완료: {before_dedup}건 중 신규 {len(sorted_articles)}건 (중복 스킵: {before_dedup - len(sorted_articles)}건)")
+    if not sorted_articles:
+        logger.info("신규 기사 없음 - 모두 이미 저장됨, 스킵")
+        logger.info(f"워크플로우 종료 (총 소요시간: {time.time() - start_time:.1f}초)")
+        logger.info("="*50)
+        return
+
     # 5. AI 요약 (Gemini) - 각 기사별 처리
     logger.info("Gemini API 호출 시작 (모델: gemini-2.5-flash)")
     for i, target in enumerate(sorted_articles, 1):
         logger.info(f"[{i}/{len(sorted_articles)}] 처리 중: '{target['title'][:40]}...'")
 
         summary = summarize_with_gemini(f"제목: {target['title']}\n링크: {target['link']}\n내용: {target['contentSnippet']}")
-    if not summary:
-        logger.error("요약 생성 실패 - 재시도 후에도 실패")
-        # 알림 발송 (예: Slack/Webhook)
-        logger.critical(f"CRITICAL: Gemini API 실패 - {target['title']}")
-        continue  # 다른 기사로 진행
+        if not summary:
+            logger.error("요약 생성 실패 - 재시도 후에도 실패")
+            # 알림 발송 (예: Slack/Webhook)
+            logger.critical(f"CRITICAL: Gemini API 실패 - {target['title']}")
+            continue  # 다른 기사로 진행
 
-    logger.info(f"요약 생성 완료 (3줄 요약)")
+        logger.info("요약 생성 완료 (3줄 요약)")
 
-    # 6. 노션 저장
-    logger.info("노션 DB 저장 시도 중...")
-    if save_to_notion(target["title"], summary, target["link"], target["pubDate"]):
-        mark_saved(target["link"])
-        logger.info(f"[{i}/{len(sorted_articles)}] 노션 저장 완료")
-    else:
-        logger.error("노션 저장 실패 - 재시도 후에도 실패")
-        logger.critical(f"CRITICAL: Notion API 실패 - {target['title']}")
+        # 6. 노션 저장
+        logger.info("노션 DB 저장 시도 중...")
+        if save_to_notion(target["title"], summary, target["link"], target["pubDate"]):
+            mark_saved(target["link"])
+            logger.info(f"[{i}/{len(sorted_articles)}] 노션 저장 완료")
+        else:
+            logger.error("노션 저장 실패 - 재시도 후에도 실패")
+            logger.critical(f"CRITICAL: Notion API 실패 - {target['title']}")
 
     elapsed = time.time() - start_time
     logger.info(f"워크플로우 완료 (총 소요시간: {elapsed:.1f}초)")

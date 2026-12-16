@@ -66,12 +66,14 @@ docker ps
 2. **주제 필터링 및 선택 (Topic Filtering & Selection)**
    - 제목 및 본문 텍스트 대상 정규표현식 기반 `(?i)(AI|LLM|GPT|Claude|Agent|Machine Learning)` 필터링
    - 조건을 만족하는 기사 중 가장 최신의 1건만 선별 (Limit Node)
-3. **AI 요약 가공 (Generative AI Summarization)**
+3. **중복 저장 방지 (Duplicate Check)**
+   - 노션 DB 전체 조회 후 `원문 링크(URL)` 기준 중복 기사 제외 (미션 요구사항 충족)
+4. **AI 요약 가공 (Generative AI Summarization)**
    - Google Gemini API(`gemini-2.5-flash`)에 System Prompt로 전문 IT 분석가 페르소나 적용
    - 글머리 기호(`- `) 형태의 한국어 3줄 요약 생성 (Temperature: 0.3)
-4. **노션 DB 자동 매핑 및 저장 (Automated Notion Storage)**
+5. **노션 DB 자동 매핑 및 저장 (Automated Notion Storage)**
    - `제목` (Title), `요약문` (Rich Text), `원문 링크` (URL), `발행일시` (Date)의 4개 속성에 자동 매핑 및 저장
-5. **예외 처리 & 내구성 (Error Handling & Reliability)**
+6. **예외 처리 & 내구성 (Error Handling & Reliability)**
    - AI API 및 노션 API 호출 실패 시 최대 2회 재시도 (Backoff logic)
    - 데이터 미수집 및 필터링 미충족 시 정상 스킵 및 에러 로깅
 
