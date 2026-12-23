@@ -68,7 +68,7 @@
         "operation": "getAll",
         "databaseId": {
           "__rl": true,
-          "value": "43177f38a86280bab935f03f43bafdf1",
+          "value": "43f77f38-a862-81ed-8f27-df9810966a1d",
           "mode": "id"
         },
         "returnAll": true,
@@ -130,7 +130,7 @@
         "resource": "databasePage",
         "databaseId": {
           "__rl": true,
-          "value": "43177f38a86280bab935f03f43bafdf1",
+          "value": "43f77f38-a862-81ed-8f27-df9810966a1d",
           "mode": "id"
         },
         "title": "={{ $('최신 5건 선택').item.json.title }}",

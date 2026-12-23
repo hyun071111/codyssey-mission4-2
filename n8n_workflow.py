@@ -37,7 +37,7 @@ RETRY_DELAY = 3  # seconds
 # 환경 변수에서 API 키 로드
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 NOTION_API_KEY = os.getenv("NOTION_API_KEY", "")
-NOTION_DATABASE_ID = os.getenv("NOTION_DATABASE_ID", "")
+NOTION_DATABASE_ID = os.getenv("NOTION_DATABASE_ID", "43f77f38-a862-8163-a3bb-c5f9cca64c5e")
 GEMINI_MODEL = "gemini-2.5-flash"
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
