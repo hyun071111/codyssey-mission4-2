@@ -12,55 +12,53 @@
           ]
         }
       },
-      "id": "d011f3a9-45b7-4db7-9075-8f0893883dd8",
+      "id": "1cb5f6e5-776b-4f8f-9122-39225cf94eda",
       "name": "매일 09:00 스케줄 트리거",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 0]
+      "position": [3632, 1712]
     },
     {
       "parameters": {
         "url": "https://rss.etnews.com/Section902.xml",
         "options": {}
       },
-      "id": "8c0e16bf-9fe6-47b5-9a2f-c165b68de61f",
+      "id": "58d0a727-64e7-46fd-b2c6-f668a4ec161c",
       "name": "RSS 피드 데이터 수집",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.1,
-      "position": [224, 0],
+      "position": [3856, 1712],
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
         "jsCode": "const items = $input.all();\n\nconst matchedItems = items.filter((item) => {\n  const title = item.json.title || '';\n  const content = item.json.contentSnippet || item.json.content || '';\n  const text = `${title} ${content}`;\n\n  return /(AI|LLM|GPT|Claude|Agent|인공지능|머신러닝)/i.test(text);\n});\n\nconsole.log(`AI 관련 기사 필터링 완료: ${matchedItems.length}/${items.length}개`);\n\nreturn matchedItems;"
       },
-      "id": "5f835d50-0779-480e-873c-28e37c7b6f7c",
+      "id": "dce92eb8-a037-49ae-b67d-16b5d3d60816",
       "name": "주제 필터링 (AI 관련 키워드)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [448, 0]
+      "position": [4080, 1712]
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
         "jsCode": "const items = $input.all();\n\nitems.sort((a, b) => {\n  const dateA = new Date(a.json.pubDate || a.json.isoDate || 0).getTime();\n  const dateB = new Date(b.json.pubDate || b.json.isoDate || 0).getTime();\n\n  // 날짜가 없는 기사는 뒤로 보냅니다.\n  const safeA = Number.isFinite(dateA) ? dateA : 0;\n  const safeB = Number.isFinite(dateB) ? dateB : 0;\n\n  return safeB - safeA;\n});\n\nreturn items;"
       },
-      "id": "32ae963a-7442-485e-bf33-486130ea73fa",
+      "id": "ea99dd0a-ccd9-460b-8e6d-d0e3366dd6ad",
       "name": "기사 정렬 (최신순)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [656, 0]
+      "position": [4288, 1712]
     },
     {
       "parameters": {
         "maxItems": 5
       },
-      "id": "f473cde5-faf3-48b2-9be7-8bee58fb832a",
+      "id": "e944868d-2d7c-4ea5-a17b-c6589b689063",
       "name": "최신 5건 선택",
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
-      "position": [880, 0]
+      "position": [4512, 1712]
     },
     {
       "parameters": {
@@ -68,17 +66,17 @@
         "operation": "getAll",
         "databaseId": {
           "__rl": true,
-          "value": "43f77f38-a862-81ed-8f27-df9810966a1d",
+          "value": "=44677f38-a862-80f7-ad75-ef4a50bc9e19",
           "mode": "id"
         },
         "returnAll": true,
         "options": {}
       },
-      "id": "7f3a9c2e-4d51-4b8e-9f6a-2c8d1e5b7a90",
+      "id": "216f8e48-c7b8-4965-91f3-e90b19a9920b",
       "name": "기존 저장 기사 조회",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
-      "position": [1088, 0],
+      "position": [4720, 1712],
       "executeOnce": true,
       "alwaysOutputData": true,
       "credentials": {
@@ -90,14 +88,13 @@
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
         "jsCode": "// 중복 저장 방지 키: 원문 링크(URL)\n// 노션 DB에 이미 저장된 링크는 제외하여 재요약/재저장을 막는다\nconst articles = $('최신 5건 선택').all();\nconst savedUrls = new Set(\n  $('기존 저장 기사 조회').all()\n    .map((item) => item.json.properties?.['원문 링크']?.url)\n    .filter(Boolean)\n);\n\nconst unique = articles.filter((article) => !savedUrls.has(article.json.link));\n\nconsole.log(`중복 검사: 전체 ${articles.length}건 중 신규 ${unique.length}건, 중복 스킵 ${articles.length - unique.length}건`);\n\nreturn unique;"
       },
-      "id": "3e8b1f6d-9a24-4c57-b3e0-6f9d2a4c8e17",
+      "id": "6beffe6e-0d6f-444c-a454-cda41f912f61",
       "name": "중복 기사 제외 (원문 링크 키)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1296, 0]
+      "position": [4928, 1712]
     },
     {
       "parameters": {
@@ -110,11 +107,11 @@
         "jsonBody": "={{ {\n  systemInstruction: {\n    parts: [{\n      text: \"당신은 IT/기술 전문 뉴스 요약 에이전트입니다. 전달받은 뉴스 기사를 읽고, 바쁜 기획자와 개발자를 위해 한국어로 정확히 3줄 이내로 핵심을 요약해주세요.\\n\\n규칙:\\n1. 3개의 글머리 기호(- )로 구성합니다.\\n2. 매력적이고 이해하기 쉬운 한국어 톤앤매너를 사용합니다.\\n3. 핵심 사실만 다루며, 3줄을 넘지 않습니다.\"\n    }]\n  },\n  contents: [{\n    role: \"user\",\n    parts: [{\n      text: \"제목: \" + $json.title + \"\\n링크: \" + $json.link + \"\\n내용:\\n\" + ($json.contentSnippet || $json.content || \"\")\n    }]\n  }],\n  generationConfig: { temperature: 0.3 }\n} }}",
         "options": {}
       },
-      "id": "ed37bd33-9417-4ea9-8245-8fb92740d85c",
+      "id": "2b49bf5c-17ec-4f1d-a023-eebab1f0b587",
       "name": "Gemini 3줄 요약 생성",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1504, 0],
+      "position": [5136, 1712],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
@@ -130,33 +127,33 @@
         "resource": "databasePage",
         "databaseId": {
           "__rl": true,
-          "value": "43f77f38-a862-81ed-8f27-df9810966a1d",
+          "value": "=44677f38-a862-80f7-ad75-ef4a50bc9e19",
           "mode": "id"
         },
-        "title": "={{ $('최신 5건 선택').item.json.title }}",
+        "title": "={{ $('중복 기사 제외 (원문 링크 키)').item.json.title }}",
         "propertiesUi": {
           "propertyValues": [
             {
-              "key": "요약|rich_text",
+              "key": "요약문|rich_text",
               "textContent": "={{ $json.candidates[0].content.parts[0].text }}"
             },
             {
               "key": "원문 링크|url",
-              "urlValue": "={{ $('최신 5건 선택').item.json.link }}"
+              "urlValue": "={{ $('중복 기사 제외 (원문 링크 키)').item.json.link }}"
             },
             {
               "key": "발행일시|date",
-              "date": "={{ $('최신 5건 선택').item.json.pubDate || $('최신 5건 선택').item.json.isoDate || '' }}"
+              "date": "={{ $('중복 기사 제외 (원문 링크 키)').item.json.isoDate || $('중복 기사 제외 (원문 링크 키)').item.json.pubDate }}"
             }
           ]
         },
         "options": {}
       },
-      "id": "0cad2a3e-17b3-49f4-b367-778a1abe074b",
+      "id": "13b6a4b6-ca5b-434d-bd6a-db30aee51a4e",
       "name": "노션 DB 저장",
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
-      "position": [1728, 0],
+      "position": [5360, 1712],
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
@@ -186,11 +183,11 @@
         },
         "options": {}
       },
-      "id": "6f931b52-8df2-4fec-98f2-059cb4e3f67a",
+      "id": "1f81873e-d993-4674-8628-63cdd5c28ac6",
       "name": "에러 핸들러",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [448, 224]
+      "position": [4080, 1936]
     }
   ],
   "pinData": {},
@@ -296,7 +293,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "16b4a163-1619-4e74-8853-7ee020628261",
+  "versionId": "761b22be-b2cb-4d3e-b999-b80951d27336",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1a3d3d1fd5d1e2413672a828b27bdc503f2592dcb7a99cb5c91f24103ba05507"
@@ -305,10 +302,10 @@
   "id": "GQsdqmcJXrfGOmzU",
   "tags": [
     {
-      "name": "뉴스요약자동화",
-      "id": "sRTxuWWS2Woxbk5U",
       "updatedAt": "2026-12-10T08:03:16.641Z",
-      "createdAt": "2026-12-10T08:03:16.641Z"
+      "createdAt": "2026-12-10T08:03:16.641Z",
+      "id": "sRTxuWWS2Woxbk5U",
+      "name": "뉴스요약자동화"
     }
   ]
 }
