@@ -65,7 +65,7 @@ docker ps
    - 전자신문(etnews) IT/기술 RSS 피드(`https://rss.etnews.com/Section902.xml`)에서 최신 기술 뉴스 데이터 수집
 2. **주제 필터링 및 선택 (Topic Filtering & Selection)**
    - 제목 및 본문 텍스트 대상 정규표현식 기반 `(?i)(AI|LLM|GPT|Claude|Agent|Machine Learning)` 필터링
-   - 조건을 만족하는 기사 중 가장 최신의 1건만 선별 (Limit Node)
+   - 조건을 만족하는 기사 중 **최신의 5건** 선별 (Limit Node: maxItems=5)
 3. **중복 저장 방지 (Duplicate Check)**
    - 노션 DB 전체 조회 후 `원문 링크(URL)` 기준 중복 기사 제외 (미션 요구사항 충족)
 4. **AI 요약 가공 (Generative AI Summarization)**
@@ -73,6 +73,7 @@ docker ps
    - 글머리 기호(`- `) 형태의 한국어 3줄 요약 생성 (Temperature: 0.3)
 5. **노션 DB 자동 매핑 및 저장 (Automated Notion Storage)**
    - `제목` (Title), `요약문` (Rich Text), `원문 링크` (URL), `발행일시` (Date)의 4개 속성에 자동 매핑 및 저장
+   - (요약/저장 전: 노션 DB 조회로 중복 기사 제외 후 최신순 정렬)
 6. **예외 처리 & 내구성 (Error Handling & Reliability)**
    - AI API 및 노션 API 호출 실패 시 최대 2회 재시도 (Backoff logic)
    - 데이터 미수집 및 필터링 미충족 시 정상 스킵 및 에러 로깅
